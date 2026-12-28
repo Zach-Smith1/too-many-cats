@@ -26,12 +26,12 @@ const pick = g => {
 // Cats, gifts and bumps each get their own dice, so shaking never changes which cats come next
 B.start = (seed, day = null) => {
   const g = { r: B.rng(seed), rk: B.rng(seed + 7919), rg: B.rng(seed + 104729), dealt: 0, cats: [], t: 0, id: 4, score: 0, drops: 0, wait: 0, chain: 0, chainT: 0, best: 0,
-    inv: { shake: 1, treat: 1, laser: 1, vac: 1 }, fill: 0, need: B.FIRST, prize: null, bag: [], over: false, done: false, naps: 0, earN: 0, combo: 0, merges: 0, moons: 0, ev: [], warm: new Map(), links: new Map(),
+    inv: { shake: 1, treat: 1, laser: 1, vac: 1 }, fill: 0, need: B.FIRST, prize: null, bag: [], over: false, done: false, naps: 0, earN: 0, combo: 0, merges: 0, moons: 0, shone: 0, ev: [], warm: new Map(), links: new Map(),
     shk: 0, beat: -1, side: 1, laser: 0, dot: null, grace: false, graceT: 0, graceDrop: false, calm: 0, hot: 0, day };
   g.now = pick(g); g.next = pick(g);
   const fresh = () => { g.inv = { shake: 1, treat: 1, laser: 1, vac: 1, ...(day && day.inv) }; g.rg = B.rng(seed + 104729); g.bag = []; g.fill = 0; g.need = B.FIRST; g.prize = null; choose(g); }; fresh();
   if (day) {
-    if (day.fill) { const q = B.rng(seed + 31); let last = -1; for (let i = 0; i < day.fill; i++) { let k; do k = q() * 6 | 0; while (k === last); last = k; B.add(g, k, B.clampX(k, 40 + (i * 137 + q() * 60) % 350), B.H - 60 - i * 34); } for (let i = 0; i < 360; i++) B.step(g); g.score = g.merges = g.best = g.earN = g.combo = g.naps = g.t = 0; fresh(); g.over = g.done = false; g.ev.length = 0; }
+    if (day.fill) { const q = B.rng(seed + 31); let last = -1; for (let i = 0; i < day.fill; i++) { let k; do k = q() * 6 | 0; while (k === last); last = k; B.add(g, k, B.clampX(k, 40 + (i * 137 + q() * 60) % 350), B.H - 60 - i * 34); } for (let i = 0; i < 360; i++) B.step(g); g.shone = g.score = g.merges = g.best = g.earN = g.combo = g.naps = g.t = 0; fresh(); g.over = g.done = false; g.ev.length = 0; }
   }
   return g;
 };
@@ -45,7 +45,7 @@ B.load = (o, day = null) => {
     const g = B.start(1, day && { ...day, fill: 0 }); KEPT.forEach((k, i) => g[k] = num(o.n[i])); for (const k of ['score', 'drops', 'fill', 'naps', 'earN', 'combo', 'merges', 'dealt']) int(g[k], 0, 1e9); int(g.best, 0, B.TOP); g.moons = o.moons === undefined ? 0 : int(o.moons, 0, 1e6); int(g.now, 0, B.ZOOM); int(g.next, 0, B.ZOOM); int(g.need, 1, B.MOST);
     for (const t of B.TOOLS) g.inv[t] = int(o.inv[t], 0, B.HOLD); g.bag = o.bag.map(t => { if (!B.TOOLS.includes(t)) throw 0; return t; }).slice(0, 4); g.prize = B.TOOLS.includes(o.prize) ? o.prize : null; if (!g.prize) choose(g);
     [g.r, g.rk, g.rg].forEach((r, i) => r.to(num(o.dice[i]))); g.cats = []; for (const c of o.cats) { if (c.length !== BODY.length + 2) throw 0; const q = {}; BODY.forEach((k, i) => q[k] = num(c[i + 2])); B.add(g, int(c[0], 0, B.ZOOM), 0, 0, { ...q, nap: !!c[1] }); }
-    if (day) g.day = day; if (g.cats.some(c => c.r <= 0 || c.r > 200)) return null; mercy(g); return g;
+    if (day) { g.day = day; g.shone = B.stars(g); } if (g.cats.some(c => c.r <= 0 || c.r > 200)) return null; mercy(g); return g;
   } catch { return null; }
 };
 B.add = (g, k, x, y, o = {}) => { const c = { id: g.id++, k, r: B.R[k], full: B.R[k], x, y, vx: 0, vy: 0, a: 0, w: 0, age: 0, still: 0, nap: false, high: 0, sq: 0, ear: 0, long: g.day && g.day.long || 1, zoom: k === B.ZOOM ? B.DASH : 0, dir: 1, stuck: 0, px: x, py: y, ...o }; g.cats.push(c); return c; };
@@ -153,7 +153,9 @@ B.step = g => {
   if (g.grace) { g.graceT += dt; if (g.calm > .35 || g.graceT > (g.graceDrop ? 5 : 12)) g.grace = false; }
   let top = 0; for (const c of g.cats) { if (g.grace) { c.high = 0; continue; } if (c.age > 1 && c.zoom <= 0 && c.y - c.r < 0) { if (!linked) c.high += dt; } else c.high = 0; if (c.high > top) top = c.high; } g.hot = top;
   if (top > B.LIMIT) { g.over = true; g.ev.push({ t: 'over' }); return; }
-  if (g.day && (B.stars(g) === 3 || (g.drops >= g.day.limit && (g.calm > .7 || g.t - (g.endT = g.endT || g.t) > 9)))) { g.over = g.done = true; g.ev.push({ t: 'over', done: true }); }
+  if (g.day && B.stars(g) > g.shone) g.ev.push({ t: 'star', n: g.shone = B.stars(g) });
+  if (g.day && g.drops >= g.day.limit && (g.calm > .7 || g.t - (g.endT = g.endT || g.t) > 9)) { // a third star doesn't end it: everyone gets all their cats
+    g.over = g.done = true; g.ev.push({ t: 'over', done: true }); }
 };
 
 // ---- the daily challenge: one kind for each day of the week
