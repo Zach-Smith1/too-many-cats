@@ -98,7 +98,7 @@ B.earTouch = (a, b) => {
 };
 
 const kick = g => { // one jolt of the box: everyone goes up and across, and little cats fly furthest
-  g.side = -g.side; for (const c of g.cats) { const s = .68 * Math.min(1.25, Math.max(.8, (55 / c.r) ** .3)), high = c.y < B.H * .35 ? .55 : 1; c.vx += g.side * (230 + g.r() * 330) * s + (g.r() - .5) * 420 * s; c.vy = Math.min(c.vy, 0) - (250 + g.r() * 420) * s * high * (g.beat ? .7 : 1); c.w += (g.r() - .5) * 14; } };
+  g.side = -g.side; for (const c of g.cats) { const s = .95 * Math.min(1.25, Math.max(.8, (55 / c.r) ** .3)), high = c.y < B.H * .35 ? .55 : 1; c.vx += g.side * (230 + g.r() * 330) * s + (g.r() - .5) * 420 * s; c.vy = Math.min(c.vy, 0) - (250 + g.r() * 420) * s * high * (g.beat ? .7 : 1); c.w += (g.r() - .5) * 14; } };
 
 // Zoomies laps the edges of the box: to the nearest wall, down it, along the floor under everyone, up the far side, then back.
 // `dir` holds the way it's headed (its sign) and which leg it's on (1 to the wall, 2 down, 3 along the floor, 4 up).
@@ -131,7 +131,7 @@ const physics = (g, dt) => {
   for (const c of C) { warm.set(c.key, c); if (c.hit < -170) { const q = Math.min(1, -c.hit / 900); if (q > c.a.sq) c.a.sq = q; if (c.b && q > c.b.sq) c.b.sq = q; } } g.warm = warm;
   for (const c of L) if (c.thud > 0 && (c.down = c.down || C.some(q => q.j && (q.a === c || q.b === c)))) c.thud -= dt; // the clock starts when it lands
   const roll = Math.exp(-1.6 * dt); for (const c of C) if (c.j) { c.a.w *= roll; if (c.b) c.b.w *= roll; }
-  const air = Math.exp(-.18 * dt), spin = Math.exp(-.7 * dt); for (const c of L) { c.vx *= air; c.w *= spin; c.x += c.vx * dt; c.y += c.vy * dt; c.a += c.w * dt; if (c.y - c.r < LID && c.vy < 0 && c.age > 1) c.vy *= -.3; }
+  const air = Math.exp(-.18 * dt), spin = Math.exp(-.7 * dt); for (const c of L) { c.vx *= air; c.w *= spin; c.x += c.vx * dt; c.y += c.vy * dt; c.a += c.w * dt; if (c.y - c.r < LID && c.vy < 0 && (c.age > 1 || g.grace)) c.vy *= -.3; }
   // ease overlaps apart without adding speed
   for (let it = 0; it < 5; it++) { for (const { a, b } of C) { if (!b) continue; const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || .001, p = a.r + b.r - d - .15; if (p <= 0) continue; const q = p * .4 / (a.m + b.m) / d; a.x -= dx * q * a.m; a.y -= dy * q * a.m; b.x += dx * q * b.m; b.y += dy * q * b.m; } for (const c of L) { c.x = Math.min(B.W - c.r, Math.max(c.r, c.x)); c.y = Math.min(B.H - c.r, c.y); } }
 };
