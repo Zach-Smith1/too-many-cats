@@ -9,11 +9,13 @@ B.LIMIT = 2.4;      // seconds a cat may stick out before the game ends
 B.HOLD = 3;         // the most of any one toy you can hold
 B.FIRST = 100; B.MORE = 50; B.MOST = 800; // points for the first toy, how much each one after adds, and the ceiling
 B.EAR = .425;       // seconds two ears must touch
+B.THUD = 7; B.THUDT = .5; // a dropped cat lands heavy for a moment, bigger cats most, so it can shove a stuck one down
 const G = 1500, MU = .35, NAP = 9, SUB = 2, ITER = 8, HEAVY = 1.6, BOTTOM = .06, LID = -112;
 B.TOOLS = ['shake', 'treat', 'laser', 'vac'];
 
 B.rng = s => { s = (s >>> 0) || 1; const f = () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; f.at = () => s; f.to = v => { s = v >>> 0; return f; }; return f; };
 B.points = k => (k + 1) * (k + 2) / 2;
+B.moon = n => 1000 + 500 * n; // two Lunas, when n pairs have already gone this game
 const pick = g => {
   const u = g.rk(), v = g.rk(); g.dealt++;
   if (g.dealt > 14 && v < .05) return v < .025 || g.day && g.day.id === 'naps' ? B.COPY : B.ZOOM; // Zoomies would wake every sleeper on a Wednesday
@@ -24,7 +26,7 @@ const pick = g => {
 // Cats, gifts and bumps each get their own dice, so shaking never changes which cats come next
 B.start = (seed, day = null) => {
   const g = { r: B.rng(seed), rk: B.rng(seed + 7919), rg: B.rng(seed + 104729), dealt: 0, cats: [], t: 0, id: 4, score: 0, drops: 0, wait: 0, chain: 0, chainT: 0, best: 0,
-    inv: { shake: 1, treat: 1, laser: 1, vac: 1 }, fill: 0, need: B.FIRST, prize: null, bag: [], over: false, done: false, naps: 0, earN: 0, combo: 0, merges: 0, ev: [], warm: new Map(), links: new Map(),
+    inv: { shake: 1, treat: 1, laser: 1, vac: 1 }, fill: 0, need: B.FIRST, prize: null, bag: [], over: false, done: false, naps: 0, earN: 0, combo: 0, merges: 0, moons: 0, ev: [], warm: new Map(), links: new Map(),
     shk: 0, beat: -1, side: 1, laser: 0, dot: null, grace: false, graceT: 0, graceDrop: false, calm: 0, hot: 0, day };
   g.now = pick(g); g.next = pick(g);
   const fresh = () => { g.inv = { shake: 1, treat: 1, laser: 1, vac: 1, ...(day && day.inv) }; g.rg = B.rng(seed + 104729); g.bag = []; g.fill = 0; g.need = B.FIRST; g.prize = null; choose(g); }; fresh();
@@ -35,12 +37,12 @@ B.start = (seed, day = null) => {
 };
 // ---- putting a game away and getting it back, exactly as it was
 const KEPT = ['score', 'drops', 'wait', 'best', 'fill', 'need', 'naps', 'earN', 'combo', 'merges', 'dealt', 't', 'now', 'next'], BODY = ['x', 'y', 'vx', 'vy', 'a', 'w', 'r', 'age', 'still', 'zoom', 'dir'];
-B.save = g => ({ v: 1, date: g.day ? g.day.date : 0, n: KEPT.map(k => g[k]), inv: { ...g.inv }, prize: g.prize, bag: [...g.bag], dice: [g.r.at(), g.rk.at(), g.rg.at()], cats: g.cats.map(c => [c.k, c.nap ? 1 : 0, ...BODY.map(k => +c[k].toFixed(3))]) });
+B.save = g => ({ v: 1, date: g.day ? g.day.date : 0, n: KEPT.map(k => g[k]), moons: g.moons, inv: { ...g.inv }, prize: g.prize, bag: [...g.bag], dice: [g.r.at(), g.rk.at(), g.rg.at()], cats: g.cats.map(c => [c.k, c.nap ? 1 : 0, ...BODY.map(k => +c[k].toFixed(3))]) });
 B.load = (o, day = null) => {
   try {
     const num = v => { if (typeof v !== 'number' || !Number.isFinite(v)) throw 0; return v; }, int = (v, a, b) => { num(v); if (v % 1 || v < a || v > b) throw 0; return v; };
     if (o.v !== 1 || o.date !== (day ? day.date : 0) || o.n.length !== KEPT.length || o.cats.length > 90 || o.dice.length !== 3) return null;
-    const g = B.start(1, day && { ...day, fill: 0 }); KEPT.forEach((k, i) => g[k] = num(o.n[i])); for (const k of ['score', 'drops', 'fill', 'naps', 'earN', 'combo', 'merges', 'dealt']) int(g[k], 0, 1e9); int(g.best, 0, B.TOP); int(g.now, 0, B.ZOOM); int(g.next, 0, B.ZOOM); int(g.need, 1, B.MOST);
+    const g = B.start(1, day && { ...day, fill: 0 }); KEPT.forEach((k, i) => g[k] = num(o.n[i])); for (const k of ['score', 'drops', 'fill', 'naps', 'earN', 'combo', 'merges', 'dealt']) int(g[k], 0, 1e9); int(g.best, 0, B.TOP); g.moons = o.moons === undefined ? 0 : int(o.moons, 0, 1e6); int(g.now, 0, B.ZOOM); int(g.next, 0, B.ZOOM); int(g.need, 1, B.MOST);
     for (const t of B.TOOLS) g.inv[t] = int(o.inv[t], 0, B.HOLD); g.bag = o.bag.map(t => { if (!B.TOOLS.includes(t)) throw 0; return t; }).slice(0, 4); g.prize = B.TOOLS.includes(o.prize) ? o.prize : null; if (!g.prize) choose(g);
     [g.r, g.rk, g.rg].forEach((r, i) => r.to(num(o.dice[i]))); g.cats = []; for (const c of o.cats) { if (c.length !== BODY.length + 2) throw 0; const q = {}; BODY.forEach((k, i) => q[k] = num(c[i + 2])); B.add(g, int(c[0], 0, B.ZOOM), 0, 0, { ...q, nap: !!c[1] }); }
     if (day) g.day = day; if (g.cats.some(c => c.r <= 0 || c.r > 200)) return null; mercy(g); return g;
@@ -51,7 +53,7 @@ B.clampX = (k, x) => Math.min(B.W - B.R[k] - 1, Math.max(B.R[k] + 1, x));
 B.left = g => g.day ? g.day.limit - g.drops : Infinity;
 B.drop = (g, x) => {
   if (g.over || g.wait > 0 || g.laser > 0 || B.left(g) <= 0) return false;
-  const k = g.now, c = B.add(g, k, B.clampX(k, x), -B.R[k] - 14, { vy: 120, a: (g.r() - .5) * .3 });
+  const k = g.now, c = B.add(g, k, B.clampX(k, x), -B.R[k] - 14, { vy: 120, a: (g.r() - .5) * .3, thud: k === B.ZOOM || g.day && g.day.id === 'naps' ? 0 : B.THUDT, heft: 1 + B.THUD * (B.R[k] - B.R[0]) / (B.R[4] - B.R[0]) }); // soft landings on a Wednesday, or nobody would stay asleep
   g.now = g.next; g.next = pick(g); g.wait = .5; g.drops++; g.chain = 0; if (g.grace) g.graceDrop = true;
   g.ev.push({ t: 'drop', c }); return true;
 };
@@ -78,7 +80,7 @@ const merge = (g, a, b, ears) => {
   const k0 = a.k === B.COPY ? b.k : a.k, top = k0 === B.TOP, k = k0 + 1, ma = a.r * a.r, mb = b.r * b.r, m = ma + mb;
   const x = (a.x * ma + b.x * mb) / m, y = (a.y * ma + b.y * mb) / m; g.cats = g.cats.filter(c => c !== a && c !== b);
   g.chain = g.chainT > 0 ? Math.min(6, g.chain + 1) : 1; g.chainT = 1.1; g.merges++; if (g.chain > 1) g.combo++; if (ears) g.earN++;
-  const woke = (a.nap ? 1 : 0) + (b.nap ? 1 : 0), p = (top ? 300 : B.points(k)) * g.chain * (woke ? 2 : 1); earn(g, p); g.naps += woke;
+  const woke = (a.nap ? 1 : 0) + (b.nap ? 1 : 0), p = (top ? B.moon(g.moons++) : B.points(k)) * g.chain * (woke ? 2 : 1); earn(g, p); g.naps += woke;
   let c = null; if (!top) { const r0 = Math.min(B.R[k] * .72, Math.max(a.r, b.r)); c = B.add(g, k, Math.min(B.W - r0, Math.max(r0, x)), Math.min(B.H - r0, y), { r: r0, vx: (a.vx * ma + b.vx * mb) / m, vy: (a.vy * ma + b.vy * mb) / m - 40, a: a.k === B.COPY ? b.a : a.a, w: (a.w + b.w) / 2, sq: 1 }); reach(g, k); }
   g.ev.push({ t: 'merge', k: top ? B.TOP + 1 : k, x, y, p, chain: g.chain, woke, c, r: Math.max(a.full, b.full), ears: !!ears, copy: a.k === B.COPY || b.k === B.COPY });
 };
@@ -113,7 +115,7 @@ const dash = (g, c) => {
 const physics = (g, dt) => {
   const L = g.cats, n = L.length, C = [], old = g.warm, warm = new Map();
   for (const c of L) {
-    c.vy += G * dt; if (c.r < c.full) c.r = Math.min(c.full, c.r + c.full * 2.4 * dt); c.m = (c.zoom > 0 && c.zoom < B.DASH ? Math.min(B.MOSTM, B.MUSCLE + c.stuck * B.HEAVE) : c.r) ** -HEAVY; c.i = 2 * c.m / (c.r * c.r);
+    c.vy += G * dt; if (c.r < c.full) c.r = Math.min(c.full, c.r + c.full * 2.4 * dt); c.m = (c.zoom > 0 && c.zoom < B.DASH ? Math.min(B.MOSTM, B.MUSCLE + c.stuck * B.HEAVE) : c.r) ** -HEAVY / (c.thud > 0 ? c.heft : 1); c.i = 2 * c.m / (c.r * c.r);
     c.w -= 2 * G * BOTTOM / c.r * Math.sin(c.a) * dt; // a slightly heavy bottom, like a roly-poly toy
     const v = Math.hypot(c.vx, c.vy); if (v > 1500) { c.vx *= 1500 / v; c.vy *= 1500 / v; }
   }
@@ -127,6 +129,7 @@ const physics = (g, dt) => {
     const vt = ((b ? b.vx : 0) - a.vx) * tx + ((b ? b.vy : 0) - a.vy) * ty - (a.w * a.r + (b ? b.w * b.r : 0)), p = c.f, lim = MU * c.j; c.f = Math.min(lim, Math.max(-lim, p - vt / (3 * im))); push(c, 0, c.f - p);
   }
   for (const c of C) { warm.set(c.key, c); if (c.hit < -170) { const q = Math.min(1, -c.hit / 900); if (q > c.a.sq) c.a.sq = q; if (c.b && q > c.b.sq) c.b.sq = q; } } g.warm = warm;
+  for (const c of L) if (c.thud > 0 && (c.down = c.down || C.some(q => q.j && (q.a === c || q.b === c)))) c.thud -= dt; // the clock starts when it lands
   const roll = Math.exp(-1.6 * dt); for (const c of C) if (c.j) { c.a.w *= roll; if (c.b) c.b.w *= roll; }
   const air = Math.exp(-.18 * dt), spin = Math.exp(-.7 * dt); for (const c of L) { c.vx *= air; c.w *= spin; c.x += c.vx * dt; c.y += c.vy * dt; c.a += c.w * dt; if (c.y - c.r < LID && c.vy < 0 && c.age > 1) c.vy *= -.3; }
   // ease overlaps apart without adding speed
