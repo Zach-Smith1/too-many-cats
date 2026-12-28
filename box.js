@@ -8,7 +8,7 @@ B.TOP = 12; B.COPY = 13; B.ZOOM = 14; B.DASH = 5;
 B.LIMIT = 2.4;      // seconds a cat may stick out before the game ends
 B.HOLD = 3;         // the most of any one toy you can hold
 B.FIRST = 100; B.MORE = 50; B.MOST = 800; // points for the first toy, how much each one after adds, and the ceiling
-B.EAR = .85;        // seconds two ears must touch
+B.EAR = .425;       // seconds two ears must touch
 const G = 1500, MU = .35, NAP = 9, SUB = 2, ITER = 8, HEAVY = 1.6, BOTTOM = .06, LID = -112;
 B.TOOLS = ['shake', 'treat', 'laser', 'vac'];
 
