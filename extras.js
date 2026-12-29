@@ -74,7 +74,7 @@
     c.font='82px '+font;c.fillText('Too Many Cats',540,175);
     line(r.date?r.name+' · '+E.dateLabel(r.date):'Free play',240,34);
     for(let i=0;i<3&&r.date;i++){const x=450+i*90,y=315;c.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,l=k%2?16:36;c[k?'lineTo':'moveTo'](x+Math.cos(a)*l,y+Math.sin(a)*l);}c.closePath();c.fillStyle=i<r.stars?'#ffc93d':'#fff';c.fill();c.lineWidth=5;c.stroke();}
-    cats.draw(c,r.best,540,535,151,{wow:true});
+    Album.portrait(c,cats,r.best,r.place??r.best%6,365,360,350,r.variant);
     line(r.cat,740,52);line(num(r.score)+' purrs',810,60);
     if(r.date&&r.unit!=='Purrs')line(r.unit+': '+r.value,865,32);
     line(r.streak?r.streak+'-day streak · Can you beat me?':'Can you beat my score?',925,31);
