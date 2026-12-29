@@ -49,10 +49,10 @@
     for(let i=0;i<count;i++){v.setUTCDate(v.getUTCDate()-1);out.push(box.daily(v.getUTCFullYear(),v.getUTCMonth()+1,v.getUTCDate()));}
     return out;
   };
-  E.link = (r, base, includeTarget=true) => r.date ? base+'?daily='+r.date+(includeTarget?'&target='+r.metric+'&purrs='+r.score:'') : base;
+  E.link = (r, base, includeTarget=true) => r.weekly ? base : r.date ? base+'?daily='+r.date+(includeTarget?'&target='+r.metric+'&purrs='+r.score:'') : base;
   E.shareText = (r, base) => [
     '🐱 Too Many Cats',
-    r.date ? r.name+' · '+E.dateLabel(r.date) : 'Free play',
+    r.date ? (r.weekly?'Weekly · ':'')+r.name+' · '+E.dateLabel(r.date) : 'Free play',
     ...(r.date ? ['⭐'.repeat(r.stars)+'☆'.repeat(3-r.stars),r.unit+': '+r.value] : []),
     num(r.score)+' purrs · '+r.cat+' was my biggest cat',
     ...(r.streak?['🔥 '+r.streak+'-day streak']:[]),
