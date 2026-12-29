@@ -38,6 +38,22 @@ const server=http.createServer((req,res)=>{
     assert.equal(await p.evaluate(()=>JSON.stringify(__tc.S.days)),before);
     assert.equal(await p.evaluate(d=>__tc.S.replays[d].score,date),2000);
     assert.equal(await p.evaluate(()=>__tc.journal.total.challengeWins),1);
+    assert.ok(await p.evaluate(()=>__tc.profile.earned.first));
+    assert.ok(await p.locator('#run-rewards').isVisible());
+    // A weekly run is separate from daily results and retains its own best.
+    await p.locator('#play-weekly').click();
+    assert.equal(await p.evaluate(()=>__tc.mode),'weekly');
+    const week=await p.evaluate(()=>__tc.g.day.date);
+    await p.evaluate(()=>{Progress.merge(__tc.run,5);});
+    await finish(p,5500);
+    assert.equal(await p.evaluate(d=>__tc.profile.weeks[d].score,week),5500);
+    assert.equal(await p.evaluate(()=>JSON.stringify(__tc.S.days)),before);
+    assert.ok(await p.evaluate(()=>__tc.profile.earned.chain5 && __tc.profile.earned.score));
+    await p.locator('[data-variant=calico]').click();
+    assert.equal(await p.evaluate(()=>__tc.profile.skin),'calico');
+    await p.reload();await p.waitForFunction(()=>window.__tc);
+    assert.equal(await p.evaluate(()=>__tc.profile.skin),'calico');
+
     await p.waitForFunction(()=>window.__tc);
     // Seed an earned cosmetic through the saved collection on the test device.
     await p.evaluate(()=>{const k='too-many-cats-2',v=JSON.parse(localStorage.getItem(k)||'{}');v.met=9;localStorage.setItem(k,JSON.stringify(v));});
