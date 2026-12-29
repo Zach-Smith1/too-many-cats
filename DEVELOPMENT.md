@@ -44,7 +44,7 @@ The first release aims for engagement without monetization or accounts. Local re
 
 ## Release checklist
 
-- [ ] Verify all automatic tests and browser smoke suite.
+- [x] Verify all automatic tests and browser smoke suite (GitHub Actions run 52585078129).
 - [ ] Play several real runs on iOS/Android and desktop.
 - [ ] Test old saved games and offline update behavior.
 - [ ] Review accessibility and performance.
@@ -56,3 +56,5 @@ The first release aims for engagement without monetization or accounts. Local re
 - Implemented phase 4 local weekly challenge rotation with deterministic seed, UTC boundary, separate saved game and best record, and no current daily streak credit. Weekly results can be shared but are not verified rankings.
 - Tests: existing 60 engine checks, sharing/journal suite, new progression suite, JS syntax and HTML ID static checks; cosmetic rendering smoke test. Browser suite expanded but Chromium is absent from the current runner. Main unchanged.
 - Pending: actual device/browser checks, seasonal events, connected accounts/verified submissions/leaderboards, consent and launch analytics. Build and release these after reviewing the local gameplay.
+
+- GitHub Actions validation completed successfully (engine, sharing, progression, Playwright desktop/mobile). [Passing run](https://github.com/Zach-Smith1/too-many-cats/actions/runs/52585078129). Real-device iOS/Android testing and connected competition remain outstanding.
