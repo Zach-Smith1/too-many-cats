@@ -4,7 +4,9 @@
     {id:'classic', name:'Magic box', wall:'#a9e4dc', floor:'#8bd3ca', letter:'#7cc9bf', top:'#c98d4d', edge:'#b97b3c', goal:'Always available', available:()=>true},
     {id:'peach', name:'Peach nap', wall:'#ffe0cc', floor:'#f5b99e', letter:'#dca083', top:'#c98d4d', edge:'#b97b3c', goal:'Meet 6 cats', available:s=>s.met>=5},
     {id:'lavender', name:'Lavender dream', wall:'#e4dafa', floor:'#cdb6ea', letter:'#b6a0d4', top:'#a18bc7', edge:'#8169ae', goal:'Earn stars on 3 days', available:s=>Object.values(s.days).filter(Boolean).length>=3},
-    {id:'night', name:'Moonlit box', wall:'#c8d7f8', floor:'#a4bbe6', letter:'#8da4d1', top:'#7389b1', edge:'#586c95', goal:'Meet 10 cats', available:s=>s.met>=9}
+    {id:'mint', name:'Mint garden', wall:'#d5efd0', floor:'#b0d9a5', letter:'#8fbc83', top:'#bc9b65', edge:'#96784c', goal:'Meet 8 cats', available:s=>s.met>=7},
+    {id:'night', name:'Moonlit box', wall:'#c8d7f8', floor:'#a4bbe6', letter:'#8da4d1', top:'#7389b1', edge:'#586c95', goal:'Meet 10 cats', available:s=>s.met>=9},
+    {id:'festival', name:'Golden festival', wall:'#fff0b8', floor:'#f4d078', letter:'#d7af4e', top:'#d79857', edge:'#ba713b', goal:'Earn 3 stars on 5 days', available:s=>Object.values(s.days).filter(n=>n===3).length>=5}
   ];
   E.themes = s => P.map(p=>({...p,unlocked:p.available(s)}));
   E.palette = id => P.find(p=>p.id===id)||P[0];
@@ -33,7 +35,21 @@
     }
     return out;
   };
-  E.link = (r, base) => r.date ? base+'?daily='+r.date : base;
+  // A friend target is a self-reported score, not a server-verified leaderboard.
+  E.target = (day, rawMetric, rawScore, box) => {
+    if(!day || typeof rawMetric!=='string' || typeof rawScore!=='string' || !/^\d{1,10}$/.test(rawMetric) || !/^\d{1,10}$/.test(rawScore))return null;
+    const metric=+rawMetric,score=+rawScore;
+    if(metric>1e9||score>1e9||day.id==='make'&&metric>box.TOP||day.id==='score'&&metric!==score)return null;
+    return {date:day.date,metric,score,stars:day.tiers.filter(t=>metric>=t).length};
+  };
+  E.compare=(r,t)=>!t||r.date!==t.date?null:Math.sign(r.metric-t.metric||r.score-t.score);
+  E.targetLabel=(d,t,names)=>d.id==='make'?names[t.metric]:num(t.metric);
+  E.archive = (today, count, box) => {
+    const v=new Date(Date.UTC(Math.floor(today/10000),Math.floor(today/100)%100-1,today%100)),out=[];
+    for(let i=0;i<count;i++){v.setUTCDate(v.getUTCDate()-1);out.push(box.daily(v.getUTCFullYear(),v.getUTCMonth()+1,v.getUTCDate()));}
+    return out;
+  };
+  E.link = (r, base, includeTarget=true) => r.date ? base+'?daily='+r.date+(includeTarget?'&target='+r.metric+'&purrs='+r.score:'') : base;
   E.shareText = (r, base) => [
     '🐱 Too Many Cats',
     r.date ? r.name+' · '+E.dateLabel(r.date) : 'Free play',
@@ -62,7 +78,7 @@
     line(r.cat,740,52);line(num(r.score)+' purrs',810,60);
     if(r.date&&r.unit!=='Purrs')line(r.unit+': '+r.value,865,32);
     line(r.streak?r.streak+'-day streak · Can you beat me?':'Can you beat my score?',925,31);
-    line(E.link(r,base).replace(/^https?:\/\//,''),974,20);
+    line(E.link(r,base,false).replace(/^https?:\/\//,''),974,20);
     const a=document.createElement('a');a.download='too-many-cats-'+(r.date||'score')+'.png';a.href=v.toDataURL('image/png');document.body.append(a);a.click();a.remove();
   };
   root.Extras=E;if(typeof module!=='undefined')module.exports=E;
