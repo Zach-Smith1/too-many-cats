@@ -1,7 +1,7 @@
 // Scoped to this GitHub Pages project. Online requests stay fresh; cached files
 // make the game playable after a successful first load with no connection.
-const CACHE='too-many-cats-offline-v4';
-const FILES=['./','./index.html','./box.js?v=5','./cats.js?v=6','./finale.js?v=5','./sounds.js','./album.js?v=1','./extras.js?v=4','./journal.js?v=2','./progression.js?v=1','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-180.png'];
+const CACHE='too-many-cats-offline-v5';
+const FILES=['./','./index.html','./box.js?v=5','./cats.js?v=6','./finale.js?v=5','./sounds.js','./album.js?v=1','./extras.js?v=5','./journal.js?v=2','./progression.js?v=1','./manifest.webmanifest','./marmalade-192.png','./marmalade-512.png','./marmalade-180.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES))));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith('too-many-cats-offline-')&&key!==CACHE)await caches.delete(key);await self.clients.claim();})()));
 self.addEventListener('fetch',event=>{

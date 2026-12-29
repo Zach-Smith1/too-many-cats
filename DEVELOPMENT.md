@@ -58,3 +58,9 @@ The first release aims for engagement without monetization or accounts. Local re
 - Pending: actual device/browser checks, seasonal events, connected accounts/verified submissions/leaderboards, consent and launch analytics. Build and release these after reviewing the local gameplay.
 
 - GitHub Actions validation completed successfully (engine, sharing, progression, Playwright desktop/mobile). [Passing run](https://github.com/Zach-Smith1/too-many-cats/actions/runs/52585078129). Real-device iOS/Android testing and connected competition remain outstanding.
+
+## Illustrated album
+
+All 15 portraits use the same character renderer as the board. Six landscapes are cached for play and shown at full contrast in collection art. The date selects the featured season in UTC. All 12 postcard goals stay available in every season and use a personal best from a single finished run. Progress lives on the device. The album does not alter the random seed, hitboxes or scores. Run the progression and browser suites to check unlocks, persistence, touch replay, reduced motion, and layout.
+
+The original Marmalade app icons and social preview are generated with `node make-art.cjs` using @napi-rs/canvas. The application itself uses browser Canvas and requires no build step.
