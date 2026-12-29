@@ -26,3 +26,10 @@ All CC0. Meows by Joseph Sardin (bigsoundbank.com), purrs by Kerzoven (opengamea
 - Finished daily results, cosmetic box unlocks and active theme are stored on the player's device. Sharing uses the system share sheet when available, or the clipboard; players can also save a PNG result card.
 - The service worker caches the game for offline play after an initial successful online load. Increment the cache version in `sw.js` when changing the app shell or cached assets.
 - Run `node test-extras.js` for sharing, date and cosmetic checks.
+
+## Friend challenges and collection progress
+
+- Daily share links include a self-reported target; friends compare their metric first, then purrs as a tiebreaker. There is no server or verified leaderboard.
+- The daily panel lists the previous seven challenges. Practice personal bests are independent of today's stars and streak.
+- Six cosmetic palettes unlock from collection or daily progress. The collection panel displays progress and local-only play statistics, including a downloadable JSON journal. It stores aggregate counts on-device (up to 90 recorded dates), never sends data to a server, and cannot measure player-wide retention.
+- Run `node test-extras.js` to verify targets, archives and journaling. Optional browser integration checks: `npm install --no-save playwright`, `npx playwright install chromium`, then `node test-browser.cjs`. The checks start a temporary local HTTP server and exercise desktop, mobile, sharing, themes and offline use.
