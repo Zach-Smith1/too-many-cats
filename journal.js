@@ -1,9 +1,9 @@
 // Device-local play journal. No identifiers, accounts, or network requests.
 (function(root) {
-  const J={}, MODES=['free','day','replay'], EVENTS=['open','start','resume','finish','copy','share','image','challenge_open','challenge_finish','challenge_win'], LIMIT=1000000000;
+  const J={}, MODES=['free','day','replay','weekly'], EVENTS=['open','start','resume','finish','copy','share','image','challenge_open','challenge_finish','challenge_win'], LIMIT=1000000000;
   const safe=x=>Number.isFinite(x)&&x>=0?Math.min(LIMIT,Math.floor(x)):0;
   const dateValid=k=>/^20\d{6}$/.test(k);
-  const record=()=>({opens:0,starts:0,resumes:0,finishes:0,copies:0,shares:0,images:0,challengeOpens:0,challengeFinishes:0,challengeWins:0,purrs:0,drops:0,free:0,day:0,replay:0});
+  const record=()=>({opens:0,starts:0,resumes:0,finishes:0,copies:0,shares:0,images:0,challengeOpens:0,challengeFinishes:0,challengeWins:0,purrs:0,drops:0,free:0,day:0,replay:0,weekly:0});
   const keys={open:'opens',start:'starts',resume:'resumes',finish:'finishes',copy:'copies',share:'shares',image:'images',challenge_open:'challengeOpens',challenge_finish:'challengeFinishes',challenge_win:'challengeWins'};
   function clean(o){const r=record();for(const k of Object.keys(r))r[k]=safe(o&&o[k]);return r;}
   J.load=raw=>{
