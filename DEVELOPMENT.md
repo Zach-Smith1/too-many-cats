@@ -49,3 +49,10 @@ The first release aims for engagement without monetization or accounts. Local re
 - [ ] Test old saved games and offline update behavior.
 - [ ] Review accessibility and performance.
 - [ ] Review draft pull request and merge into main only when approved for release.
+
+## Implementation log — 2026-12-29
+
+- Implemented phases 1–3 initial local release: bounded chain effects and recovery cues; 14 deterministic achievements; four equipable visual variants; 15 character profiles; end-of-run chain, merge and next-achievement summary; resume metadata.
+- Implemented phase 4 local weekly challenge rotation with deterministic seed, UTC boundary, separate saved game and best record, and no current daily streak credit. Weekly results can be shared but are not verified rankings.
+- Tests: existing 60 engine checks, sharing/journal suite, new progression suite, JS syntax and HTML ID static checks; cosmetic rendering smoke test. Browser suite expanded but Chromium is absent from the current runner. Main unchanged.
+- Pending: actual device/browser checks, seasonal events, connected accounts/verified submissions/leaderboards, consent and launch analytics. Build and release these after reviewing the local gameplay.
